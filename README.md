@@ -1,26 +1,26 @@
-# 🛒 Products API
+# Products API
 
 A RESTful API built with **TypeScript**, Express 5 and MongoDB for managing products. It has JWT authentication with refresh token rotation, role-based access control, security hardening, automated tests and interactive API docs.
 
 ---
 
-## 🚀 Features
+## Features
 
-- 🔐 User registration and login with **bcrypt**-hashed passwords
-- 🎟️ **JWT** access tokens (short-lived) and refresh tokens (long-lived, rotated on every use)
-- 🕵️ Refresh token reuse detection: reusing an old token revokes the session
-- 👮 Role-based access control (`user` / `admin`)
-- 📄 Public product listing and lookup; admin-only create, update and delete
-- 🛡️ Security headers (`helmet`), CORS allow-list and rate limiting
-- ⚠️ Central error handling with consistent JSON responses and correct status codes
-- 📚 **OpenAPI / Swagger UI** docs at `/docs`
-- 🧪 Integration tests with **Jest + Supertest + in-memory MongoDB**
-- 📝 Structured logging with **pino**
-- 🧹 **ESLint** and **Prettier**
+-  User registration and login with **bcrypt**-hashed passwords
+-  **JWT** access tokens (short-lived) and refresh tokens (long-lived, rotated on every use)
+-  Refresh token reuse detection: reusing an old token revokes the session
+-  Role-based access control (`user` / `admin`)
+-  Public product listing and lookup; admin-only create, update and delete
+-  Security headers (`helmet`), CORS allow-list and rate limiting
+-  Central error handling with consistent JSON responses and correct status codes
+-  **OpenAPI / Swagger UI** docs at `/docs`
+-  Integration tests with **Jest + Supertest + in-memory MongoDB**
+-  Structured logging with **pino**
+-  **ESLint** and **Prettier**
 
 ---
 
-## 🧱 Tech Stack
+##  Tech Stack
 
 | Area     | Tools                                           |
 | -------- | ----------------------------------------------- |
@@ -35,7 +35,7 @@ A RESTful API built with **TypeScript**, Express 5 and MongoDB for managing prod
 
 ---
 
-## 📦 Getting Started
+##  Getting Started
 
 1. Clone the repository and install dependencies:
 
@@ -68,7 +68,7 @@ A RESTful API built with **TypeScript**, Express 5 and MongoDB for managing prod
 
 ---
 
-## 📜 Scripts
+##  Scripts
 
 | Script                  | Description                                 |
 | ----------------------- | ------------------------------------------- |
@@ -90,9 +90,9 @@ A RESTful API built with **TypeScript**, Express 5 and MongoDB for managing prod
 
 | Variable                 | Required | Default       | Description                                      |
 | ------------------------ | -------- | ------------- | ------------------------------------------------ |
-| `MONGODB_URI`            | ✅       | —             | MongoDB connection string                        |
-| `JWT_ACCESS_SECRET`      | ✅       | —             | Secret used to sign access tokens                |
-| `JWT_REFRESH_SECRET`     | ✅       | —             | Secret used to sign refresh tokens (must differ) |
+| `MONGODB_URI`            | yes       | —             | MongoDB connection string                        |
+| `JWT_ACCESS_SECRET`      | yes      | —             | Secret used to sign access tokens                |
+| `JWT_REFRESH_SECRET`     | yes       | —             | Secret used to sign refresh tokens (must differ) |
 | `NODE_ENV`               |          | `development` | `development`, `production` or `test`            |
 | `PORT`                   |          | `3000`        | HTTP port                                        |
 | `JWT_ACCESS_EXPIRES_IN`  |          | `15m`         | Access token lifetime                            |
@@ -105,7 +105,7 @@ A RESTful API built with **TypeScript**, Express 5 and MongoDB for managing prod
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```bash
 .
@@ -135,7 +135,7 @@ A RESTful API built with **TypeScript**, Express 5 and MongoDB for managing prod
 
 ---
 
-## 📮 API Endpoints
+##  API Endpoints
 
 Full interactive documentation: **`/docs`** (raw spec at `/docs.json`).
 
@@ -167,7 +167,7 @@ Authorization: Bearer <accessToken>
 
 ---
 
-## 🔄 Authentication Flow
+##  Authentication Flow
 
 1. `POST /api/auth/login` returns an `accessToken` (15 min) and a `refreshToken` (7 days).
 2. Use the `accessToken` on protected routes.
@@ -176,7 +176,7 @@ Authorization: Bearer <accessToken>
 
 ---
 
-## 📌 Examples
+##  Examples
 
 **Product**
 
@@ -199,6 +199,6 @@ POST /api/products
 }
 ```
 
----
+
 
 
