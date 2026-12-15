@@ -1,15 +1,17 @@
-const User = require('../models/user.model');
-const AppError = require('../utils/AppError');
-const pick = require('../utils/pick');
-const {
+import type { Request, Response } from 'express';
+import { User, type UserDocument } from '../models/user.model';
+import { AppError } from '../utils/AppError';
+import { pick } from '../utils/pick';
+import {
   signAccessToken,
   signRefreshToken,
   verifyRefreshToken,
   hashToken,
-} = require('../utils/tokens');
+  type TokenPayload,
+} from '../utils/tokens';
 
 // Issues a new token pair and stores the refresh token hash (one active session per user).
-const issueTokens = async (user) => {
+const issueTokens = async (user: UserDocument) => {
   const accessToken = signAccessToken(user);
   const refreshToken = signRefreshToken(user);
   await User.updateOne({ _id: user._id }, { refreshTokenHash: hashToken(refreshToken) });
@@ -17,7 +19,7 @@ const issueTokens = async (user) => {
 };
 
 // POST /api/auth/register
-const register = async (req, res) => {
+export const register = async (req: Request, res: Response) => {
   // `role` is intentionally not accepted: new accounts are always regular users
   const user = await User.create(pick(req.body, ['name', 'email', 'password']));
   const tokens = await issueTokens(user);
@@ -25,7 +27,7 @@ const register = async (req, res) => {
 };
 
 // POST /api/auth/login
-const login = async (req, res) => {
+export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body ?? {};
 
   if (typeof email !== 'string' || typeof password !== 'string') {
@@ -44,14 +46,14 @@ const login = async (req, res) => {
 };
 
 // POST /api/auth/refresh
-const refresh = async (req, res) => {
+export const refresh = async (req: Request, res: Response) => {
   const { refreshToken } = req.body ?? {};
 
   if (typeof refreshToken !== 'string' || !refreshToken) {
     throw new AppError('Refresh token is required', 400);
   }
 
-  let payload;
+  let payload: TokenPayload;
   try {
     payload = verifyRefreshToken(refreshToken);
   } catch {
@@ -75,14 +77,12 @@ const refresh = async (req, res) => {
 };
 
 // POST /api/auth/logout (authenticated)
-const logout = async (req, res) => {
-  await User.updateOne({ _id: req.user._id }, { $unset: { refreshTokenHash: 1 } });
+export const logout = async (req: Request, res: Response) => {
+  await User.updateOne({ _id: req.user!._id }, { $unset: { refreshTokenHash: 1 } });
   res.status(204).end();
 };
 
 // GET /api/auth/me (authenticated)
-const me = (req, res) => {
+export const me = (req: Request, res: Response) => {
   res.status(200).json({ user: req.user });
 };
-
-module.exports = { register, login, refresh, logout, me };

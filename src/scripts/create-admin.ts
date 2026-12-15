@@ -1,8 +1,8 @@
 // Creates an admin account, or promotes an existing user to admin.
-// Usage: ADMIN_EMAIL=... ADMIN_PASSWORD=... [ADMIN_NAME=...] npm run create-admin
-const mongoose = require('mongoose');
-const config = require('../config/env');
-const User = require('../models/user.model');
+// Usage: set ADMIN_EMAIL, ADMIN_PASSWORD (and optionally ADMIN_NAME), then `npm run create-admin`
+import mongoose from 'mongoose';
+import { config } from '../config/env';
+import { User } from '../models/user.model';
 
 const run = async () => {
   const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME = 'Admin' } = process.env;
@@ -31,7 +31,7 @@ const run = async () => {
 };
 
 run()
-  .catch((err) => {
+  .catch((err: Error) => {
     console.error(err.message);
     process.exitCode = 1;
   })

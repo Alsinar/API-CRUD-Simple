@@ -1,6 +1,15 @@
-const mongoose = require('mongoose');
+import { Schema, model } from 'mongoose';
 
-const productSchema = new mongoose.Schema(
+export interface IProduct {
+  name: string;
+  quantity: number;
+  price: number;
+  image?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const productSchema = new Schema<IProduct>(
   {
     name: {
       type: String,
@@ -28,6 +37,6 @@ const productSchema = new mongoose.Schema(
   }
 );
 
-const Product = mongoose.model('Product', productSchema);
+export const PRODUCT_FIELDS = ['name', 'quantity', 'price', 'image'] as const;
 
-module.exports = Product;
+export const Product = model<IProduct>('Product', productSchema);

@@ -1,16 +1,17 @@
-const User = require('../models/user.model');
-const AppError = require('../utils/AppError');
-const { verifyAccessToken } = require('../utils/tokens');
+import type { NextFunction, Request, Response } from 'express';
+import { User, type Role } from '../models/user.model';
+import { AppError } from '../utils/AppError';
+import { verifyAccessToken, type TokenPayload } from '../utils/tokens';
 
 // Requires a valid `Authorization: Bearer <accessToken>` header and loads the user into req.user.
-const authenticate = async (req, res, next) => {
-  const [scheme, token] = (req.headers.authorization || '').split(' ');
+export const authenticate = async (req: Request, _res: Response, next: NextFunction) => {
+  const [scheme, token] = (req.headers.authorization ?? '').split(' ');
 
   if (scheme !== 'Bearer' || !token) {
     throw new AppError('Authentication required', 401);
   }
 
-  let payload;
+  let payload: TokenPayload;
   try {
     payload = verifyAccessToken(token);
   } catch {
@@ -28,13 +29,11 @@ const authenticate = async (req, res, next) => {
 };
 
 // Must run after `authenticate`. Usage: authorize('admin')
-const authorize =
-  (...allowedRoles) =>
-  (req, res, next) => {
+export const authorize =
+  (...allowedRoles: Role[]) =>
+  (req: Request, _res: Response, next: NextFunction) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {
       throw new AppError('You do not have permission to perform this action', 403);
     }
     next();
   };
-
-module.exports = { authenticate, authorize };

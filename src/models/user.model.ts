@@ -1,10 +1,29 @@
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+import { Schema, model, type HydratedDocument, type Model } from 'mongoose';
+import bcrypt from 'bcryptjs';
 
-const ROLES = ['user', 'admin'];
+export const ROLES = ['user', 'admin'] as const;
+export type Role = (typeof ROLES)[number];
+
 const SALT_ROUNDS = 12;
 
-const userSchema = new mongoose.Schema(
+export interface IUser {
+  name: string;
+  email: string;
+  password: string;
+  role: Role;
+  refreshTokenHash?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface IUserMethods {
+  comparePassword(candidate: string): Promise<boolean>;
+}
+
+type UserModel = Model<IUser, object, IUserMethods>;
+export type UserDocument = HydratedDocument<IUser, IUserMethods>;
+
+const userSchema = new Schema<IUser, UserModel, IUserMethods>(
   {
     name: {
       type: String,
@@ -41,7 +60,7 @@ const userSchema = new mongoose.Schema(
   {
     timestamps: true,
     toJSON: {
-      transform(doc, ret) {
+      transform(_doc, ret: Record<string, unknown>) {
         delete ret.password;
         delete ret.refreshTokenHash;
         delete ret.__v;
@@ -57,11 +76,8 @@ userSchema.pre('save', async function hashPassword() {
   this.password = await bcrypt.hash(this.password, SALT_ROUNDS);
 });
 
-userSchema.methods.comparePassword = function comparePassword(candidate) {
+userSchema.method('comparePassword', function comparePassword(candidate: string) {
   return bcrypt.compare(candidate, this.password);
-};
+});
 
-const User = mongoose.model('User', userSchema);
-
-module.exports = User;
-module.exports.ROLES = ROLES;
+export const User = model<IUser, UserModel>('User', userSchema);

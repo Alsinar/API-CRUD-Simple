@@ -1,17 +1,24 @@
-const express = require('express');
-const helmet = require('helmet');
-const cors = require('cors');
-const config = require('./config/env');
-const authRoutes = require('./routes/auth.routes');
-const productRoutes = require('./routes/product.routes');
-const { apiLimiter } = require('./middlewares/rateLimiters');
-const { notFound, errorHandler } = require('./middlewares/errorHandler');
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import { pinoHttp } from 'pino-http';
+import swaggerUi from 'swagger-ui-express';
+import { config } from './config/env';
+import { logger } from './config/logger';
+import { openApiSpec } from './docs/openapi';
+import authRoutes from './routes/auth.routes';
+import productRoutes from './routes/product.routes';
+import { apiLimiter } from './middlewares/rateLimiters';
+import { notFound, errorHandler } from './middlewares/errorHandler';
 
 const app = express();
 
 if (config.trustProxy) {
   app.set('trust proxy', 1);
 }
+
+// One structured log line per request (also exposes `req.log`)
+app.use(pinoHttp({ logger }));
 
 // Security headers (also removes X-Powered-By)
 app.use(helmet());
@@ -22,9 +29,15 @@ app.use(cors({ origin: config.corsOrigins.length > 0 ? config.corsOrigins : fals
 // Small body limit to protect against oversized payloads
 app.use(express.json({ limit: '10kb' }));
 
-app.get('/', (req, res) => {
+app.get('/', (_req, res) => {
   res.send('Products API is running');
 });
+
+// API documentation
+app.get('/docs.json', (_req, res) => {
+  res.json(openApiSpec);
+});
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 app.use('/api', apiLimiter);
 app.use('/api/auth', authRoutes);
@@ -33,4 +46,4 @@ app.use('/api/products', productRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-module.exports = app;
+export default app;

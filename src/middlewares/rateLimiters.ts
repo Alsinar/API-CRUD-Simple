@@ -1,23 +1,22 @@
-const { rateLimit } = require('express-rate-limit');
+import { rateLimit } from 'express-rate-limit';
+import { config } from '../config/env';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
 // General limit for every /api route
-const apiLimiter = rateLimit({
+export const apiLimiter = rateLimit({
   windowMs: FIFTEEN_MINUTES,
-  limit: 100,
+  limit: config.rateLimit.apiMax,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { message: 'Too many requests, please try again later' },
 });
 
 // Stricter limit for login/register to slow down brute-force attacks
-const authLimiter = rateLimit({
+export const authLimiter = rateLimit({
   windowMs: FIFTEEN_MINUTES,
-  limit: 10,
+  limit: config.rateLimit.authMax,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { message: 'Too many authentication attempts, please try again later' },
 });
-
-module.exports = { apiLimiter, authLimiter };
