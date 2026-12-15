@@ -201,6 +201,4 @@ POST /api/products
 
 ---
 
-## ✍️ Author
 
-Developed by **Alsinar**, backend web developer
